@@ -25,6 +25,7 @@ function Ficha() {
     queryFn: async () => ((await supabase.from("funcionario_lancamentos").select("*").eq("funcionario_id", id)).data ?? []) as Lancamento[],
   });
   const [n, setN] = useState({ data: "", tipo: "E", periodo: "", dias: "", descricao: "" });
+  const [ed, setEd] = useState<{ id: string; data: string; tipo: string; periodo: string; dias: string; descricao: string } | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["lancamentos", id] });
   const f = fq.data;
   if (!f) return <p className="text-muted-foreground">Carregando…</p>;
@@ -57,6 +58,15 @@ function Ficha() {
     const { error } = await supabase.from("funcionario_lancamentos").insert({ funcionario_id: id, ...n, dias: diasLancamento(n.tipo, n.dias) });
     if (error) { toast.error(error.message); return; }
     setN({ ...n, periodo: "", dias: "", descricao: "" }); refresh();
+  }
+  async function salvarEdicao() {
+    if (!ed) return;
+    if (!ed.data) { toast.error("Informe a data"); return; }
+    const { error } = await supabase.from("funcionario_lancamentos").update({
+      data: ed.data, tipo: ed.tipo, periodo: ed.periodo, descricao: ed.descricao, dias: diasLancamento(ed.tipo, ed.dias),
+    } as never).eq("id", ed.id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Lançamento atualizado"); setEd(null); refresh();
   }
   async function excluirFunc() {
     if (!confirm("Excluir funcionário e todo o histórico?")) return;
@@ -96,7 +106,20 @@ function Ficha() {
         <table className="w-full text-sm">
           <thead><tr>{["Data do registro", "Tipo", "Período", "Qtde dias", "Saldo", "Faltas", "Acum. faltas", "Descrição", ""].map((h) => <th key={h} className="sheet-th">{h}</th>)}</tr></thead>
           <tbody>
-            {linhas.map((l) => (
+            {linhas.map((l) => ed?.id === l.id ? (
+              <tr key={l.id} className="border-t bg-muted/40">
+                <td className="px-1 py-1"><Input type="date" value={ed.data} onChange={(e) => setEd({ ...ed, data: e.target.value })} /></td>
+                <td className="px-1"><select aria-label="Tipo" className="h-9 rounded-md border bg-background px-1" value={ed.tipo} onChange={(e) => setEd({ ...ed, tipo: e.target.value })}>
+                  {TIPOS_LANC.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></td>
+                <td className="px-1"><Input value={ed.periodo} onChange={(e) => setEd({ ...ed, periodo: e.target.value })} /></td>
+                <td className="px-1" colSpan={4}><Input type="number" placeholder="Dias" value={ed.dias} onChange={(e) => setEd({ ...ed, dias: e.target.value })} /></td>
+                <td className="px-1"><Input value={ed.descricao} onChange={(e) => setEd({ ...ed, descricao: e.target.value })} /></td>
+                <td className="px-2"><span className="flex gap-2 whitespace-nowrap text-xs">
+                  <button className="font-semibold text-primary underline" onClick={salvarEdicao}>salvar</button>
+                  <button className="text-muted-foreground" onClick={() => setEd(null)}>cancelar</button>
+                </span></td>
+              </tr>
+            ) : (
               <tr key={l.id} className="border-t">
                 <td className="px-2 py-1">{br(l.data)}</td><td className="px-2">{l.tipo}</td><td className="px-2">{l.periodo}</td>
                 <td className="px-2 text-right">{l.tipo === "F" ? "" : l.dias || ""}</td><td className="px-2 text-right font-semibold">{l.saldo}</td>
@@ -105,7 +128,10 @@ function Ficha() {
                   <Link to="/boletim/$id" params={{ id: l.boletim_id }} className="text-primary underline">editar no boletim</Link>
                   <button className="text-muted-foreground hover:text-destructive" onClick={() => removerDoBoletim(l)}>remover</button>
                 </span> :
-                  <button className="text-xs text-muted-foreground hover:text-destructive" onClick={async () => { await supabase.from("funcionario_lancamentos").delete().eq("id", l.id); refresh(); }}>remover</button>}</td>
+                  <span className="flex gap-2 whitespace-nowrap text-xs">
+                    <button className="text-primary underline" onClick={() => setEd({ id: l.id, data: l.data, tipo: l.tipo, periodo: l.periodo ?? "", dias: l.dias ? String(l.dias) : "", descricao: l.descricao ?? "" })}>editar</button>
+                    <button className="text-muted-foreground hover:text-destructive" onClick={async () => { if (!confirm("Remover este lançamento?")) return; await supabase.from("funcionario_lancamentos").delete().eq("id", l.id); refresh(); }}>remover</button>
+                  </span>}</td>
               </tr>
             ))}
             {!linhas.length && <tr><td colSpan={9} className="p-4 text-center text-muted-foreground">Sem lançamentos.</td></tr>}
