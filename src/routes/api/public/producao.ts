@@ -7,18 +7,18 @@ const Q = z.object({
   fim: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 })
 
-type TurnoKey = 'A' | 'B' | 'C' | 'D'
+type HorarioKey = '12hs' | '18hs' | '00hs' | '06hs'
 
-function normalizarTurma(v: unknown): TurnoKey | null {
-  const s = String(v ?? '').trim().toUpperCase()
-  if (s === 'A' || s === 'TURNO A' || s === 'TURMA A') return 'A'
-  if (s === 'B' || s === 'TURNO B' || s === 'TURMA B') return 'B'
-  if (s === 'C' || s === 'TURNO C' || s === 'TURMA C') return 'C'
-  if (s === 'D' || s === 'TURNO D' || s === 'TURMA D') return 'D'
+function normalizarHorario(v: unknown): HorarioKey | null {
+  const s = String(v ?? '').trim().toLowerCase()
+  if (s.includes('12:00') && s.includes('18:00')) return '12hs'
+  if (s.includes('18:00') && s.includes('24:00')) return '18hs'
+  if (s.includes('00:00') && s.includes('06:00')) return '00hs'
+  if (s.includes('06:00') && s.includes('12:00')) return '06hs'
   return null
 }
 
-/** Produção dos boletins (ciclos 12h-12h de `inicio` até antes de `fim`) para o app Programação Diária com quebra por turno. */
+/** Produção dos boletins (ciclos 12h-12h de `inicio` até antes de `fim`) com quebra pelos 4 horários do ciclo. */
 export const Route = createFileRoute('/api/public/producao')({
   server: {
     handlers: {
@@ -44,7 +44,7 @@ export const Route = createFileRoute('/api/public/producao')({
         const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
         const { data, error } = await supabaseAdmin
           .from('boletins')
-          .select('data,horario,turma,producao')
+          .select('data,horario,producao')
           .gte('data', inicio)
           .lte('data', fim)
 
@@ -57,7 +57,7 @@ export const Route = createFileRoute('/api/public/producao')({
             formato: string
             metros: string
             quantidade: number
-            turnos: { A: number; B: number; C: number; D: number }
+            horarios: { '12hs': number; '18hs': number; '00hs': number; '06hs': number }
           }
         >()
 
@@ -67,7 +67,7 @@ export const Route = createFileRoute('/api/public/producao')({
           if (c < inicio || c >= fim) continue
           boletins++
 
-          const turma = normalizarTurma(b.turma)
+          const horKey = normalizarHorario(b.horario)
 
           for (const l of ((b.producao as any[]) ?? [])) {
             if (!l?.marca && !l?.formato) continue
@@ -81,13 +81,13 @@ export const Route = createFileRoute('/api/public/producao')({
               formato,
               metros,
               quantidade: 0,
-              turnos: { A: 0, B: 0, C: 0, D: 0 },
+              horarios: { '12hs': 0, '18hs': 0, '00hs': 0, '06hs': 0 },
             }
 
             const qtd = Number(l.quantidade) || 0
             atual.quantidade += qtd
-            if (turma) {
-              atual.turnos[turma] += qtd
+            if (horKey) {
+              atual.horarios[horKey] += qtd
             }
 
             mapa.set(k, atual)
