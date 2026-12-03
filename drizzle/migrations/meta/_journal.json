@@ -64,6 +64,13 @@
       "when": 1796039409259,
       "tag": "0008_ferias_boletim_debita_saldo",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796297236987,
+      "tag": "0009_ocorrencias_cadastro_e_debitos",
+      "breakpoints": true
     }
   ]
 }

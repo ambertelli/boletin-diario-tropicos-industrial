@@ -16,7 +16,7 @@ export type Database = {
     Tables: {
       boletins: {
         Row: {
-          acidente: Json
+          acidente: NonNullable<Json>
           created_at: string
           created_by: string | null
           data: string
@@ -24,14 +24,15 @@ export type Database = {
           id: string
           lider: string
           observacoes: string
-          ocorrencias: Json
-          paradas: Json
-          producao: Json
+          ocorrencias: NonNullable<Json>
+          paradas: NonNullable<Json>
+          producao: NonNullable<Json>
           turma: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          acidente?: Json
+          acidente?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           data: string
@@ -39,14 +40,14 @@ export type Database = {
           id?: string
           lider?: string
           observacoes?: string
-          ocorrencias?: Json
-          paradas?: Json
-          producao?: Json
+          ocorrencias?: NonNullable<Json>
+          paradas?: NonNullable<Json>
+          producao?: NonNullable<Json>
           turma: string
           updated_at?: string
         }
         Update: {
-          acidente?: Json
+          acidente?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           data?: string
@@ -54,9 +55,9 @@ export type Database = {
           id?: string
           lider?: string
           observacoes?: string
-          ocorrencias?: Json
-          paradas?: Json
-          producao?: Json
+          ocorrencias?: NonNullable<Json>
+          paradas?: NonNullable<Json>
+          producao?: NonNullable<Json>
           turma?: string
           updated_at?: string
         }
@@ -68,6 +69,7 @@ export type Database = {
           nome: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           nome: string
@@ -92,6 +94,7 @@ export type Database = {
           periodo: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           boletim_id?: string | null
           created_at?: string
@@ -134,6 +137,7 @@ export type Database = {
           turma: string
           vencimento_ferias: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           funcao?: string
@@ -165,6 +169,7 @@ export type Database = {
           metros: string
           quantidade: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -193,6 +198,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

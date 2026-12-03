@@ -376,7 +376,7 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
                       <option value=""></option>{TURMAS.map((t) => <option key={t} value={t}>{t}</option>)}
                     </select>
                   ) : k === "dias" ? (
-                    <input aria-label={`Dias da ocorrência ${i + 1}`} inputMode="decimal" placeholder={/falta/i.test(o.ocorrencia) ? "1" : ""} className="sheet-cell text-right" value={o.dias ?? ""} onChange={(e) => setArr("ocorrencias", i, "dias", e.target.value)} />
+                    <input aria-label={`Dias da ocorrência ${i + 1}`} inputMode="decimal" placeholder={/falta|atestado|f[eé]rias|dispensa/i.test(o.ocorrencia ?? "") ? "1" : ""} className="sheet-cell text-right" value={o.dias ?? ""} onChange={(e) => setArr("ocorrencias", i, "dias", e.target.value)} />
                   ) : <input aria-label={`${k} da ocorrência ${i + 1}`} className="sheet-cell" list={k === "ocorrencia" ? "lista-ocorrencias" : undefined} value={o[k] ?? ""} onChange={(e) => setArr("ocorrencias", i, k, e.target.value)} />}</td>
                 ))}
                 <td className="text-center"><button type="button" aria-label={`Excluir ocorrência ${i + 1}`} title="Excluir ocorrência" className="px-2 text-destructive" onClick={() => setF((p) => ({ ...p, ocorrencias: p.ocorrencias.filter((_, j) => j !== i) }))}>✕</button></td>
@@ -384,7 +384,7 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
             ))}
           </tbody>
         </table>
-        <datalist id="lista-ocorrencias">{["Falta", "Troca de horário", "Cobertura de turno", "Dobra", "Folga", "Atestado", "Dispensa", "Férias"].map((x) => <option key={x} value={x} />)}</datalist>
+        <datalist id="lista-ocorrencias">{(((cad.data ?? []).filter((c) => c.tipo === "ocorrencia").map((c) => c.nome)).length ? (cad.data ?? []).filter((c) => c.tipo === "ocorrencia").map((c) => c.nome) : ["Falta", "Troca de horário", "Cobertura de turno", "Dobra", "Folga", "Atestado", "Dispensa", "Férias"]).map((x) => <option key={x} value={x} />)}</datalist>
         <AddBtn onClick={() => setF({ ...f, ocorrencias: [...f.ocorrencias, { data: "", nome: "", turno: "", dias: "", ocorrencia: "" }] })} />
 
         <div className="sheet-title border-t">Acidente de trabalho</div>
