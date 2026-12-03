@@ -13,7 +13,7 @@ import {
 import { funcionariosQuery } from "@/routes/_authenticated/funcionarios";
 import { SaldoTabela } from "@/components/SaldoTabela";
 import { Button } from "@/components/ui/button";
-import { dataOcorrencia, identificarFuncionario } from "@/lib/ocorrencias";
+import { dataOcorrencia, dataParaBR, identificarFuncionario } from "@/lib/ocorrencias";
 
 type Form = Omit<Boletim, "id">;
 const LINHAS_POR_SECAO = 3;
@@ -377,7 +377,7 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
                     </select>
                   ) : k === "dias" ? (
                     <input aria-label={`Dias da ocorrência ${i + 1}`} inputMode="decimal" placeholder={/falta|atestado|f[eé]rias|dispensa/i.test(o.ocorrencia ?? "") ? "1" : ""} className="sheet-cell text-right" value={o.dias ?? ""} onChange={(e) => setArr("ocorrencias", i, "dias", e.target.value)} />
-                  ) : <input aria-label={`${k} da ocorrência ${i + 1}`} className="sheet-cell" list={k === "ocorrencia" ? "lista-ocorrencias" : undefined} value={o[k] ?? ""} onChange={(e) => setArr("ocorrencias", i, k, e.target.value)} />}</td>
+                  ) : <input aria-label={`${k} da ocorrência ${i + 1}`} className="sheet-cell" placeholder={k === "data" ? "DD/MM/AAAA" : undefined} list={k === "ocorrencia" ? "lista-ocorrencias" : undefined} value={k === "data" ? dataParaBR(String(o[k] ?? "")) : (o[k] ?? "")} onChange={(e) => setArr("ocorrencias", i, k, e.target.value)} />}</td>
                 ))}
                 <td className="text-center"><button type="button" aria-label={`Excluir ocorrência ${i + 1}`} title="Excluir ocorrência" className="px-2 text-destructive" onClick={() => setF((p) => ({ ...p, ocorrencias: p.ocorrencias.filter((_, j) => j !== i) }))}>✕</button></td>
               </tr>

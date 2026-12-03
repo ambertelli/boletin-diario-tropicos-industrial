@@ -14,6 +14,12 @@ export function dataOcorrencia(valor: string, padrao: string): string | null {
   return dt.toISOString().slice(0, 10);
 }
 
+/** Mostra uma data ISO (AAAA-MM-DD) como DD/MM/AAAA; mantém outros formatos. */
+export function dataParaBR(valor: string): string {
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor.trim());
+  return iso ? `${iso[3]}/${iso[2]}/${iso[1]}` : valor;
+}
+
 export function identificarFuncionario<T extends { id: string; nome: string }>(nome: string, funcionarios: T[]) {
   const encontrados = funcionarios.filter((f) => normalizarNome(f.nome) === normalizarNome(nome));
   return encontrados.length === 1 ? encontrados[0] : undefined;
