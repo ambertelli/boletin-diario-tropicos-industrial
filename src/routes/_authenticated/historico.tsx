@@ -55,7 +55,10 @@ function RelatorioRH() {
   const ver = useServerFn(verRelatorioRH);
   const enviar = useServerFn(reenviarRelatorioRH);
   const q = useQuery({ queryKey: ["relatorio-rh", inicio], queryFn: () => ver({ data: { inicio } }), enabled: !!inicio });
-  const m = useMutation({ mutationFn: () => enviar({ data: { inicio } }) });
+  const [sel, setSel] = useState<number[]>([]);
+  const m = useMutation({ mutationFn: () => enviar({ data: { inicio, indices: sel } }) });
+  const n = q.data?.linhas.length ?? 0;
+  const alternar = (i: number) => { m.reset(); setSel((s) => s.includes(i) ? s.filter((x) => x !== i) : [...s, i]); };
   return (
     <section className="space-y-3 rounded-md border bg-card p-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -64,7 +67,7 @@ function RelatorioRH() {
           <p className="text-sm text-muted-foreground">Ciclo das 06h do dia escolhido até as 06h do dia seguinte. Corrija o boletim acima e reenvie.</p>
         </div>
         <label className="text-sm">Início do ciclo
-          <Input type="date" className="w-44" value={inicio} onChange={(e) => { setInicio(e.target.value); m.reset(); }} />
+          <Input type="date" className="w-44" value={inicio} onChange={(e) => { setInicio(e.target.value); setSel([]); m.reset(); }} />
         </label>
       </div>
       {q.isLoading && <p className="text-sm text-muted-foreground">Carregando…</p>}
@@ -72,23 +75,25 @@ function RelatorioRH() {
       {q.data && (
         <>
           <p className="text-sm font-medium">Período: {q.data.periodo}</p>
+          <p className="text-sm text-muted-foreground">Marque só as ocorrências esquecidas ou corrigidas. O RH recebe apenas as marcadas.</p>
           <div className="overflow-x-auto rounded-md border">
             <table className="w-full text-sm">
-              <thead><tr className="text-left">{["Data", "Funcionário", "Turno", "Ocorrência", "Dias", "Boletim"].map((t) => <th key={t} className="sheet-th">{t}</th>)}</tr></thead>
+              <thead><tr className="text-left"><th className="sheet-th w-8"><input type="checkbox" aria-label="Marcar todas" checked={n > 0 && sel.length === n} onChange={(e) => { m.reset(); setSel(e.target.checked ? Array.from({ length: n }, (_, i) => i) : []); }} /></th>{["Data", "Funcionário", "Turno", "Ocorrência", "Dias", "Boletim"].map((t) => <th key={t} className="sheet-th">{t}</th>)}</tr></thead>
               <tbody>
                 {q.data.linhas.map((l, i) => (
-                  <tr key={i} className="border-t">
+                  <tr key={i} className={`border-t ${sel.includes(i) ? "bg-primary/10" : ""}`}>
+                    <td className="px-2 py-1"><input type="checkbox" aria-label={`Enviar ocorrência de ${l.nome}`} checked={sel.includes(i)} onChange={() => alternar(i)} /></td>
                     <td className="px-2 py-1">{l.data}</td><td className="px-2">{l.nome}</td><td className="px-2">{l.turno}</td>
                     <td className="px-2">{l.ocorrencia}</td><td className="px-2">{l.dias}</td><td className="px-2">Turma {l.turma} {l.horario}</td>
                   </tr>
                 ))}
-                {!q.data.linhas.length && <tr><td colSpan={6} className="p-3 text-muted-foreground">Nenhuma ocorrência neste ciclo.</td></tr>}
+                {!q.data.linhas.length && <tr><td colSpan={7} className="p-3 text-muted-foreground">Nenhuma ocorrência neste ciclo.</td></tr>}
               </tbody>
             </table>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Button disabled={m.isPending} onClick={() => { if (confirm("Reenviar ao RH a versão corrigida deste relatório?")) m.mutate(); }}>
-              {m.isPending ? "Enviando…" : "Reenviar relatório corrigido ao RH"}
+            <Button disabled={m.isPending || !sel.length} onClick={() => { if (confirm(`Enviar ao RH ${sel.length} ocorrência(s) marcada(s)?`)) m.mutate(); }}>
+              {m.isPending ? "Enviando…" : `Enviar ${sel.length} marcada(s) ao RH`}
             </Button>
             {m.data && <span className="text-sm">{Object.entries(m.data.resultados).map(([k, v]) => `${k}: ${v}`).join(" · ")}</span>}
             {m.error && <span className="text-sm text-destructive">Não foi possível enviar. Tente de novo.</span>}

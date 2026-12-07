@@ -3,9 +3,9 @@ import { Body, Container, Head, Heading, Html, Preview, Text, Section } from '@r
 import type { TemplateEntry } from './registry'
 
 type Linha = { data: string; turma: string; horario: string; nome: string; turno: string; ocorrencia: string; dias: string }
-interface Props { periodo?: string; linhas?: Linha[]; correcao?: boolean }
+interface Props { periodo?: string; linhas?: Linha[]; correcao?: boolean; parcial?: boolean }
 
-const Email = ({ periodo = '', linhas = [], correcao = false }: Props) => (
+const Email = ({ periodo = '', linhas = [], correcao = false, parcial = false }: Props) => (
   <Html lang="pt-BR" dir="ltr">
     <Head />
     <Preview>Ocorrências de funcionários – {periodo}</Preview>
@@ -13,7 +13,7 @@ const Email = ({ periodo = '', linhas = [], correcao = false }: Props) => (
       <Container style={container}>
         <Heading style={h1}>Trópico's – Ocorrências de funcionários</Heading>
         <Text style={p}>Período: {periodo} (todos os turnos)</Text>
-        {correcao && <Text style={aviso}>CORREÇÃO: este relatório substitui o enviado anteriormente para este período.</Text>}
+        {correcao && <Text style={aviso}>{parcial ? 'RETIFICAÇÃO / COMPLEMENTO: este e-mail contém apenas a(s) ocorrência(s) esquecida(s) ou corrigida(s) do ciclo.' : 'CORREÇÃO: este relatório substitui o enviado anteriormente para este período.'}</Text>}
         {linhas.length === 0 ? (
           <Text style={p}>Nenhuma ocorrência lançada neste período.</Text>
         ) : (
@@ -40,7 +40,7 @@ const Email = ({ periodo = '', linhas = [], correcao = false }: Props) => (
 
 export const template = {
   component: Email,
-  subject: (d: Record<string, any>) => `${d['correcao'] ? '[CORREÇÃO] ' : ''}Ocorrências de funcionários – ${d['periodo'] ?? ''}`,
+  subject: (d: Record<string, any>) => `${d['correcao'] ? (d['parcial'] ? '[RETIFICAÇÃO / COMPLEMENTO] ' : '[CORREÇÃO] ') : ''}Ocorrências de funcionários – ${d['periodo'] ?? ''}`,
   displayName: 'Relatório diário RH',
   previewData: { periodo: '18/11/2026 06h a 19/11/2026 06h', linhas: [{ data: '18/11/2026', turma: 'B', horario: '12:00 as 18:00', nome: 'Maria Silva', turno: 'A', ocorrencia: 'Falta', dias: '1' }] },
 } satisfies TemplateEntry
