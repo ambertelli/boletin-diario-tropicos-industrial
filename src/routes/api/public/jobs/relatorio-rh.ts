@@ -1,9 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { authenticateCronRequest } from '@/integrations/supabase/cron-auth'
-import { EMAILS_RH, cicloQueFechou, noCiclo } from '@/lib/relatorio-rh'
-import { somarDias } from '@/lib/producao'
-
-const br = (iso: string) => iso.split('-').reverse().join('/')
+import { EMAILS_RH, cicloQueFechou } from '@/lib/relatorio-rh'
+import { montarRelatorioRH } from '@/lib/relatorio-rh.server'
 
 export const Route = createFileRoute('/api/public/jobs/relatorio-rh')({
   server: {
@@ -13,18 +11,9 @@ export const Route = createFileRoute('/api/public/jobs/relatorio-rh')({
         if (authFailure) return authFailure
 
         const inicio = cicloQueFechou(new Date())
-        const fim = somarDias(inicio, 1)
-        const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-        const { data, error } = await supabaseAdmin.from('boletins')
-          .select('data,turma,horario,ocorrencias').gte('data', inicio).lte('data', fim)
-        if (error) return Response.json({ error: error.message }, { status: 500 })
-
-        const linhas = (data ?? []).filter((b) => noCiclo(b, inicio)).flatMap((b) =>
-          ((b.ocorrencias as any[]) ?? []).filter((o) => o?.nome || o?.ocorrencia).map((o) => ({
-            data: o.data || br(b.data), turma: b.turma, horario: b.horario,
-            nome: o.nome ?? '', turno: o.turno ?? '', ocorrencia: o.ocorrencia ?? '', dias: String(o.dias ?? ''),
-          })))
-        const periodo = `${br(inicio)} 06h a ${br(fim)} 06h`
+        let rel
+        try { rel = await montarRelatorioRH(inicio) } catch (e) { return Response.json({ error: String(e) }, { status: 500 }) }
+        const { periodo, linhas } = rel
 
         const { sendTemplateEmail } = await import('@/lib/email-templates/send-email')
         const resultados: Record<string, string> = {}

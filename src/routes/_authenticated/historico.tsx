@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { reenviarRelatorioRH, verRelatorioRH } from "@/lib/relatorio-rh.functions";
+import { cicloQueFechou } from "@/lib/relatorio-rh";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { boletinsMesQuery } from "@/lib/dados";
 import { dataBR, fmt, hojeISO, totalBoletim } from "@/lib/producao";
@@ -41,6 +45,56 @@ function Historico() {
           </tbody>
         </table>
       </div>
+      <RelatorioRH />
     </div>
+  );
+}
+
+function RelatorioRH() {
+  const [inicio, setInicio] = useState(cicloQueFechou(new Date()));
+  const ver = useServerFn(verRelatorioRH);
+  const enviar = useServerFn(reenviarRelatorioRH);
+  const q = useQuery({ queryKey: ["relatorio-rh", inicio], queryFn: () => ver({ data: { inicio } }), enabled: !!inicio });
+  const m = useMutation({ mutationFn: () => enviar({ data: { inicio } }) });
+  return (
+    <section className="space-y-3 rounded-md border bg-card p-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-display text-xl font-bold">Relatório do RH</h2>
+          <p className="text-sm text-muted-foreground">Ciclo das 06h do dia escolhido até as 06h do dia seguinte. Corrija o boletim acima e reenvie.</p>
+        </div>
+        <label className="text-sm">Início do ciclo
+          <Input type="date" className="w-44" value={inicio} onChange={(e) => { setInicio(e.target.value); m.reset(); }} />
+        </label>
+      </div>
+      {q.isLoading && <p className="text-sm text-muted-foreground">Carregando…</p>}
+      {q.error && <p className="text-sm text-destructive">{(q.error as Error).message}</p>}
+      {q.data && (
+        <>
+          <p className="text-sm font-medium">Período: {q.data.periodo}</p>
+          <div className="overflow-x-auto rounded-md border">
+            <table className="w-full text-sm">
+              <thead><tr className="text-left">{["Data", "Funcionário", "Turno", "Ocorrência", "Dias", "Boletim"].map((t) => <th key={t} className="sheet-th">{t}</th>)}</tr></thead>
+              <tbody>
+                {q.data.linhas.map((l, i) => (
+                  <tr key={i} className="border-t">
+                    <td className="px-2 py-1">{l.data}</td><td className="px-2">{l.nome}</td><td className="px-2">{l.turno}</td>
+                    <td className="px-2">{l.ocorrencia}</td><td className="px-2">{l.dias}</td><td className="px-2">Turma {l.turma} {l.horario}</td>
+                  </tr>
+                ))}
+                {!q.data.linhas.length && <tr><td colSpan={6} className="p-3 text-muted-foreground">Nenhuma ocorrência neste ciclo.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button disabled={m.isPending} onClick={() => { if (confirm("Reenviar ao RH a versão corrigida deste relatório?")) m.mutate(); }}>
+              {m.isPending ? "Enviando…" : "Reenviar relatório corrigido ao RH"}
+            </Button>
+            {m.data && <span className="text-sm">{Object.entries(m.data.resultados).map(([k, v]) => `${k}: ${v}`).join(" · ")}</span>}
+            {m.error && <span className="text-sm text-destructive">Não foi possível enviar. Tente de novo.</span>}
+          </div>
+        </>
+      )}
+    </section>
   );
 }
