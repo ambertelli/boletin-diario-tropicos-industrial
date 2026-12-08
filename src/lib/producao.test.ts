@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { calcularSaldos, totalBoletim, type LinhaProducao } from "./producao";
+import { calcularSaldos, fmtSaldo, totalBoletim, type LinhaProducao } from "./producao";
+import { corSaldo } from "@/components/ProgressoStatus";
 
 const l = (secao: LinhaProducao["secao"], marca: string, formato: string, metros: string, quantidade: number): LinhaProducao => ({ secao, marca, formato, metros, quantidade });
 
@@ -94,5 +95,24 @@ describe("abertura de um boletim novo", () => {
     expect(inicial.turma).toBe("");
     expect(inicial.data).toBe("2026-11-27");
     expect(inicial.horario).toBe("06:00 as 12:00");
+  });
+});
+
+describe("saldo do boletim segue a regra da programação", () => {
+  it("produção cumprida mostra +N em verde", () => {
+    const { itens } = calcularSaldos(
+      [{ id: "1", marca: "Trópico's", formato: "12/16", metros: "30m", quantidade: 600 }],
+      [l("emb4", "Trópico's", "12/16", "30m", 669)],
+    );
+    expect(fmtSaldo(itens[0]!.saldo)).toBe("+69");
+    expect(corSaldo(itens[0]!.saldo)).toBe("text-success");
+  });
+  it("produção ainda não cumprida mostra o número sem + em vermelho", () => {
+    const { itens } = calcularSaldos(
+      [{ id: "2", marca: "Neve Fofopel", formato: "12/16", metros: "30m", quantidade: 1300 }],
+      [l("emb4", "Neve Fofopel", "12/16", "30m", 976)],
+    );
+    expect(fmtSaldo(itens[0]!.saldo)).toBe("324");
+    expect(corSaldo(itens[0]!.saldo)).toBe("text-destructive");
   });
 });

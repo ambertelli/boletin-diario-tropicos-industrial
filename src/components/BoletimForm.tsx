@@ -7,9 +7,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { boletinsCicloQuery, boletinsDiaQuery, boletinsMesQuery, cadastrosQuery, espelhoQuery, programacaoQuery, type Boletim } from "@/lib/dados";
 import { enfileirar, erroDeRede } from "@/lib/fila";
 import {
-  HORARIOS, SECOES, dataBR, dataCiclo, SEGUNDA_METRAGENS, SEGUNDA_PRODUTOS, TURMAS, calcularSaldos, chave, fmt, totalBoletim,
+  HORARIOS, SECOES, dataBR, dataCiclo, SEGUNDA_METRAGENS, SEGUNDA_PRODUTOS, TURMAS, calcularSaldos, chave, fmt, fmtSaldo, totalBoletim,
   type Acidente, type LinhaProducao, type Ocorrencia, type Parada, type Secao,
 } from "@/lib/producao";
+import { corSaldo } from "@/components/ProgressoStatus";
 import { funcionariosQuery } from "@/routes/_authenticated/funcionarios";
 import { SaldoTabela } from "@/components/SaldoTabela";
 import { Button } from "@/components/ui/button";
@@ -490,8 +491,8 @@ function SecaoTabela({ s, linhas, setLinha, addLinha, saldoDe, semTitulo }: {
               <tr key={i} className="border-t">
                 <td className="border-r"><input list={"bm-" + s.id} className="sheet-cell" value={l.marca} onChange={(e) => setLinha(i, "marca", e.target.value)} /></td>
                 <td className="border-r"><input type="number" min={0} className="sheet-cell text-right font-semibold" value={l.quantidade || ""} onChange={(e) => setLinha(i, "quantidade", e.target.value)} /></td>
-                <td className={`no-print px-2 text-right text-xs ${sd ? (sd.saldo <= 0 ? "text-success" : "text-primary") : "text-muted-foreground"}`}>
-                  {sd ? fmt(sd.saldo) : l.marca ? "fora" : ""}
+                <td className={`no-print px-2 text-right text-xs font-semibold ${sd ? corSaldo(sd.saldo) : "text-muted-foreground"}`}>
+                  {sd ? fmtSaldo(sd.saldo) : l.marca ? "fora" : ""}
                 </td>
               </tr>
             );
