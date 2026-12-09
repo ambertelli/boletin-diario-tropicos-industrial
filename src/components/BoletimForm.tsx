@@ -287,8 +287,8 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
       </div>
 
       <div className="overflow-hidden rounded-md border bg-card">
-        <div className="flex items-center border-b">
-          <img src={logoAsset.url} alt="Trópico's" className="h-12" />
+        <div className="flex items-center border-b bg-section">
+          <img src={logoAsset.url} alt="Trópico's" className="h-12 px-2" />
           <div className="flex-1 bg-section py-3 text-center font-display text-lg font-bold">BOLETIM CONVERSÃO</div>
         </div>
         <div className="grid grid-cols-2 border-b text-sm sm:grid-cols-6">
