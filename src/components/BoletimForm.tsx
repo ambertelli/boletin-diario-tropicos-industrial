@@ -14,7 +14,7 @@ import { corSaldo } from "@/components/ProgressoStatus";
 import { funcionariosQuery } from "@/routes/_authenticated/funcionarios";
 import { SaldoTabela } from "@/components/SaldoTabela";
 import { Button } from "@/components/ui/button";
-import { dataOcorrencia, dataParaBR, identificarFuncionario } from "@/lib/ocorrencias";
+import { dataOcorrencia, dataParaBR, identificarFuncionario, novaOcorrencia } from "@/lib/ocorrencias";
 
 type Form = Omit<Boletim, "id">;
 const LINHAS_POR_SECAO = 3;
@@ -34,7 +34,7 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
     ...inicial,
     producao: preencher(inicial.producao),
     paradas: inicial.paradas.length ? inicial.paradas : Array.from({ length: 4 }, () => ({ maquina: "", numero: "", inicio: "", fim: "", descricao: "" })),
-    ocorrencias: inicial.ocorrencias.length ? inicial.ocorrencias : Array.from({ length: 3 }, () => ({ data: "", nome: "", turno: "", dias: "", ocorrencia: "" })),
+    ocorrencias: inicial.ocorrencias.length ? inicial.ocorrencias.map((o) => ({ ...o, data: o.data || inicial.data })) : Array.from({ length: 3 }, () => novaOcorrencia(inicial.data)),
   });
   const [busy, setBusy] = useState(false);
   const [autoEm, setAutoEm] = useState<string | null>(null);
@@ -386,7 +386,7 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
           </tbody>
         </table>
         <datalist id="lista-ocorrencias">{(((cad.data ?? []).filter((c) => c.tipo === "ocorrencia").map((c) => c.nome)).length ? (cad.data ?? []).filter((c) => c.tipo === "ocorrencia").map((c) => c.nome) : ["Falta", "Troca de horário", "Cobertura de turno", "Dobra", "Folga", "Atestado", "Dispensa", "Férias"]).map((x) => <option key={x} value={x} />)}</datalist>
-        <AddBtn onClick={() => setF({ ...f, ocorrencias: [...f.ocorrencias, { data: "", nome: "", turno: "", dias: "", ocorrencia: "" }] })} />
+        <AddBtn onClick={() => setF((p) => ({ ...p, ocorrencias: [...p.ocorrencias, novaOcorrencia(p.data)] }))} />
 
         <div className="sheet-title border-t">Acidente de trabalho</div>
         <div className="grid text-sm sm:grid-cols-2">

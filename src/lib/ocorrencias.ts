@@ -1,5 +1,10 @@
 export const normalizarNome = (nome: string) => nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
 
+/** Cada linha nova começa com a data do boletim, sem impedir a edição. */
+export function novaOcorrencia(dataBoletim: string) {
+  return { data: dataBoletim, nome: "", turno: "", dias: "", ocorrencia: "" };
+}
+
 export function dataOcorrencia(valor: string, padrao: string): string | null {
   const v = valor.trim();
   if (!v) return padrao;
