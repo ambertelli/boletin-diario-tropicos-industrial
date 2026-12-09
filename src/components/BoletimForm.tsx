@@ -38,6 +38,7 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
   });
   const [busy, setBusy] = useState(false);
   const [autoEm, setAutoEm] = useState<string | null>(null);
+  const [acAberto, setAcAberto] = useState(() => Object.values(inicial.acidente ?? {}).some(Boolean));
   const [bid, setBid] = useState(() => id ?? crypto.randomUUID());
   const autoOcupado = useRef(false);
   const autoFalhou = useRef(false);
@@ -388,7 +389,11 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
         <datalist id="lista-ocorrencias">{(((cad.data ?? []).filter((c) => c.tipo === "ocorrencia").map((c) => c.nome)).length ? (cad.data ?? []).filter((c) => c.tipo === "ocorrencia").map((c) => c.nome) : ["Falta", "Troca de horário", "Cobertura de turno", "Dobra", "Folga", "Atestado", "Dispensa", "Férias"]).map((x) => <option key={x} value={x} />)}</datalist>
         <AddBtn onClick={() => setF((p) => ({ ...p, ocorrencias: [...p.ocorrencias, novaOcorrencia(p.data)] }))} />
 
-        <div className="sheet-title border-t">Acidente de trabalho</div>
+        <button type="button" aria-expanded={acAberto} onClick={() => setAcAberto((v) => !v)} className="sheet-title border-t flex w-full cursor-pointer items-center justify-center gap-2">
+          Acidente de trabalho
+          <span className="text-xs">{acAberto ? "▲ esconder" : "▼ expandir"}</span>
+        </button>
+        <div className={"acidente-corpo" + (acAberto ? "" : " hidden")}>
         <div className="grid text-sm sm:grid-cols-2">
           {([["nome", "Nome"], ["funcao", "Função"], ["local", "Local do acidente"], ["parte", "Parte do corpo atingida"], ["agente", "Agente causador"], ["testemunha", "Testemunha"]] as [keyof Acidente, string][]).map(([k, l]) => (
             <div key={k} className="grid grid-cols-[11rem_1fr] border-b sm:odd:border-r">
@@ -403,6 +408,7 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
             <textarea rows={2} className="sheet-cell h-auto py-1" value={f.acidente[k] ?? ""} onChange={(e) => setAc(k, e.target.value)} />
           </div>
         ))}
+        </div>
 
         <div className="sheet-title">Observações</div>
         <textarea rows={4} className="sheet-cell h-auto py-2" value={f.observacoes} onChange={(e) => setF({ ...f, observacoes: e.target.value })} />

@@ -3,3 +3,4 @@
 - [x] Verificar lançamento do boletim e leitura da falta na ficha.
 - [x] Abrir o lançamento novo com a turma em branco, para o líder escolher.
 - [x] Salvar o boletim sozinho a cada 30 segundos.
+- [x] Deixar Acidente de trabalho como bloco que abre e esconde.
