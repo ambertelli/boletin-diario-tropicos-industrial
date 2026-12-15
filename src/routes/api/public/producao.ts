@@ -7,10 +7,16 @@ const Q = z.object({
   fim: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 })
 
-type HorarioKey = '12hs' | '18hs' | '00hs' | '06hs'
+type HorarioKey = '12hs' | '18hs' | '00hs' | '06hs' | '14hs' | '22hs'
+type TotaisHorarios = Record<HorarioKey, number>
+
+const horariosZerados = (): TotaisHorarios => ({ '12hs': 0, '18hs': 0, '00hs': 0, '06hs': 0, '14hs': 0, '22hs': 0 })
 
 function normalizarHorario(v: unknown): HorarioKey | null {
   const s = String(v ?? '').trim().toLowerCase()
+  if (s.includes('14:00') && s.includes('22:00')) return '14hs'
+  if (s.includes('22:00') && s.includes('06:00')) return '22hs'
+  if (s.includes('06:00') && s.includes('14:00')) return '06hs'
   if (s.includes('12:00') && s.includes('18:00')) return '12hs'
   if (s.includes('18:00') && s.includes('24:00')) return '18hs'
   if (s.includes('00:00') && s.includes('06:00')) return '00hs'
@@ -18,7 +24,7 @@ function normalizarHorario(v: unknown): HorarioKey | null {
   return null
 }
 
-/** Produção dos boletins (ciclos 12h-12h de `inicio` até antes de `fim`) com quebra pelos 4 horários do ciclo. */
+/** Produção dos boletins (ciclos 12h-12h) com as janelas das escalas antiga e nova. */
 export const Route = createFileRoute('/api/public/producao')({
   server: {
     handlers: {
@@ -57,7 +63,7 @@ export const Route = createFileRoute('/api/public/producao')({
             formato: string
             metros: string
             quantidade: number
-            horarios: { '12hs': number; '18hs': number; '00hs': number; '06hs': number }
+            horarios: TotaisHorarios
           }
         >()
 
@@ -81,7 +87,7 @@ export const Route = createFileRoute('/api/public/producao')({
               formato,
               metros,
               quantidade: 0,
-              horarios: { '12hs': 0, '18hs': 0, '00hs': 0, '06hs': 0 },
+              horarios: horariosZerados(),
             }
 
             const qtd = Number(l.quantidade) || 0

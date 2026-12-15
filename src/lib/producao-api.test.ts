@@ -22,10 +22,10 @@ import '@/routes/api/public/producao'
 
 afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks() })
 
-async function consultar(autorizado = true) {
+async function consultar(autorizado = true, inicio = '2026-12-01') {
   vi.stubEnv('PLANNER_SYNC_SECRET', 'segredo-exclusivo-do-teste')
   if (!state.handler) throw new Error('Handler não registrado')
-  return state.handler({ request: new Request('https://example.test/api/public/producao?inicio=2026-12-01', {
+  return state.handler({ request: new Request(`https://example.test/api/public/producao?inicio=${inicio}`, {
     headers: autorizado ? { 'x-sync-secret': 'segredo-exclusivo-do-teste' } : {},
   }) })
 }
@@ -49,6 +49,36 @@ describe('produção agrupada pelos quatro horários', () => {
     expect(resultado.itens[0].horarios[coluna]).toBe(quantidade)
     expect(resultado.itens[0].quantidade).toBe(100)
     expect(resultado.itens[0].turnos).toBeUndefined()
+  })
+
+  it('agrupa os três turnos de 8 horas no ciclo de 16/12', async () => {
+    const novos = [
+      ['2026-12-17', '06:00 as 14:00', 40, '06hs'],
+      ['2026-12-16', '14:00 as 22:00', 20, '14hs'],
+      ['2026-12-16', '22:00 as 06:00', 30, '22hs'],
+    ] as const
+    state.read.mockResolvedValue({ error: null, data: novos.map(([data, horario, qtd]) => ({
+      data, horario, producao: [{ marca: 'Produto', formato: '16/4', metros: '30m', quantidade: qtd }],
+    })) })
+    const response = await consultar(true, '2026-12-16')
+    const resultado = await response.json()
+    expect(response.status).toBe(200)
+    expect(resultado.boletins).toBe(3)
+    expect(resultado.itens[0].quantidade).toBe(90)
+    for (const [, , quantidade, coluna] of novos) {
+      expect(resultado.itens[0].horarios[coluna]).toBe(quantidade)
+    }
+  })
+
+  it('06h–14h de 16/12 ainda pertence ao ciclo de 15/12', async () => {
+    state.read.mockResolvedValue({ error: null, data: [{
+      data: '2026-12-16', horario: '06:00 as 14:00',
+      producao: [{ marca: 'Produto', formato: '16/4', metros: '30m', quantidade: 40 }],
+    }] })
+    const response = await consultar(true, '2026-12-15')
+    const resultado = await response.json()
+    expect(resultado.boletins).toBe(1)
+    expect(resultado.itens[0].horarios['06hs']).toBe(40)
   })
 
   it('não retorna produção sem a senha da integração', async () => {

@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { boletinsCicloQuery, boletinsDiaQuery, boletinsMesQuery, cadastrosQuery, espelhoQuery, programacaoQuery, type Boletim } from "@/lib/dados";
 import { enfileirar, erroDeRede } from "@/lib/fila";
 import {
-  HORARIOS, SECOES, dataBR, dataCiclo, SEGUNDA_METRAGENS, SEGUNDA_PRODUTOS, TURMAS, calcularSaldos, chave, fmt, fmtSaldo, totalBoletim,
+  horariosEdicao, SECOES, dataBR, dataCiclo, SEGUNDA_METRAGENS, SEGUNDA_PRODUTOS, TURMAS, calcularSaldos, chave, fmt, fmtSaldo, totalBoletim,
   type Acidente, type LinhaProducao, type Ocorrencia, type Parada, type Secao,
 } from "@/lib/producao";
 import { corSaldo } from "@/components/ProgressoStatus";
@@ -300,7 +300,7 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
           </Cab>
           <Cab label="Horário">
             <select className="sheet-cell font-bold" value={f.horario} onChange={(e) => setF({ ...f, horario: e.target.value })}>
-              {HORARIOS.map((t) => <option key={t}>{t}</option>)}
+              {horariosEdicao(f.data, f.horario).map((t) => <option key={t}>{t}</option>)}
             </select>
           </Cab>
           <Cab label="Data"><input type="date" className="sheet-cell font-bold" value={f.data} onChange={(e) => setF({ ...f, data: e.target.value })} /></Cab>

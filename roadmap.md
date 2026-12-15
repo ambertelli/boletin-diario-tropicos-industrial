@@ -4,3 +4,6 @@
 - [x] Abrir o lançamento novo com a turma em branco, para o líder escolher.
 - [x] Salvar o boletim sozinho a cada 30 segundos.
 - [x] Deixar Acidente de trabalho como bloco que abre e esconde.
+- [x] Criar três turnos de 8 horas a partir de 16/12/2026 às 06h, preservando os boletins antigos.
+- [x] Manter a programação 12h–12h e adaptar painel, boletim, integração e relatório do RH.
+- [x] Retirar a folga fixa e testar a virada da escala.

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { boletinsCicloQuery, boletinsDiaQuery, boletinsMesQuery, espelhoQuery, vigenciaQuery, programacaoQuery } from "@/lib/dados";
-import { HORARIOS, dataBR, dataCiclo, fmt, hojeISO, somarDias, totalBoletim } from "@/lib/producao";
+import { dataBR, dataCiclo, fmt, horariosDoPainel, hojeISO, somarDias, totalBoletim } from "@/lib/producao";
 import { SaldoTabela } from "@/components/SaldoTabela";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,6 @@ export const Route = createFileRoute("/_authenticated/painel")({
   head: () => ({ meta: [{ title: "Painel do dia – Diário de Produção" }] }),
   component: Painel,
 });
-
-/** Sequência da fábrica: o dia de trabalho começa às 06h. */
-const ORDEM_TURNOS = [HORARIOS[1], HORARIOS[2], HORARIOS[3], HORARIOS[0]];
 
 function cicloInicial(data: string) {
   return data === hojeISO() && new Date().getHours() < 12 ? somarDias(data, -1) : data;
@@ -36,6 +33,7 @@ function Painel() {
   const totalMes = (mes.data ?? []).filter((b) => b.data <= data).reduce((a, b) => a + totalBoletim(b.producao), 0);
   const totalCiclo = (cic.data ?? []).reduce((a, b) => a + totalBoletim(b.producao), 0);
   const linhasCiclo = (cic.data ?? []).flatMap((b) => b.producao).filter((l) => l.secao !== "segunda");
+  const turnos = horariosDoPainel(data);
 
   return (
     <div className="space-y-6">
@@ -55,10 +53,9 @@ function Painel() {
 
       <section className="overflow-hidden rounded-md border bg-card">
         <div className="sheet-title">Turnos</div>
-        <div className="grid sm:grid-cols-4">
-          {ORDEM_TURNOS.map((h) => {
+        <div className={`grid ${turnos.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
+          {turnos.map((h) => {
             const b = dia.data?.find((x) => x.horario === h);
-            const folga = !b && h === HORARIOS[0] && new Date(`${data}T12:00:00`).getDay() === 1;
             return (
               <div key={h} className="border-b p-4 sm:border-b-0 sm:border-r last:border-r-0">
                 <div className="font-display text-lg font-semibold">{h}</div>
@@ -69,8 +66,6 @@ function Painel() {
                     <div className="mt-1 text-2xl font-bold text-primary">{fmt(totalBoletim(b.producao))}</div>
                     <Link to="/boletim/$id" params={{ id: b.id }} className="text-sm underline">Abrir boletim</Link>
                   </>
-                ) : folga ? (
-                  <div className="text-sm text-muted-foreground">Folga semanal — fábrica inicia segunda às 06h</div>
                 ) : (
                   <>
                     <div className="text-sm text-muted-foreground">Pendente</div>

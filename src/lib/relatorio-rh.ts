@@ -1,9 +1,12 @@
-import { somarDias } from "./producao";
+import { HORARIOS_8H, INICIO_ESCALA_8H, somarDias } from "./producao";
 
 export const EMAILS_RH = ["rh@tropicos.ind.br", "conversao@tropicos.ind.br"];
 
 /** Turnos do ciclo 06h de `inicio` até 06h do dia seguinte. */
 export function turnosDoCiclo(inicio: string) {
+  if (inicio >= INICIO_ESCALA_8H) {
+    return HORARIOS_8H.map((horario) => ({ data: inicio, horario }));
+  }
   const fim = somarDias(inicio, 1);
   return [
     { data: inicio, horario: "06:00 as 12:00" },

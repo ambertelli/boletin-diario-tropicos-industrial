@@ -63,7 +63,7 @@ describe("prioridade de fabricação", () => {
   });
 });
 
-import { dataCiclo, pertenceAoCiclo } from "./producao";
+import { dataCiclo, horarioAtual, horariosDoPainel, horariosEdicao, horariosParaData, pertenceAoCiclo } from "./producao";
 describe("ciclo de produção 12h às 12h", () => {
   it("turnos 00h e 06h do dia 10/11 debitam a programação de 09/11", () => {
     expect(dataCiclo("2026-11-10", "00:00 as 06:00")).toBe("2026-11-09");
@@ -78,6 +78,41 @@ describe("ciclo de produção 12h às 12h", () => {
   });
   it("00h do dia 09/11 não pertence ao ciclo de 09/11", () => {
     expect(pertenceAoCiclo({ data: "2026-11-09", horario: "00:00 as 06:00" }, "2026-11-09")).toBe(false);
+  });
+});
+
+describe("escala de 8 horas a partir de 16/12/2026 às 06h", () => {
+  it("mantém os quatro turnos antigos até 15/12", () => {
+    expect(horariosParaData("2026-12-15")).toEqual([
+      "00:00 as 06:00", "06:00 as 12:00", "12:00 as 18:00", "18:00 as 24:00",
+    ]);
+  });
+  it("no dia 16/12 preserva o 00h–06h antigo e oferece os três turnos novos", () => {
+    expect(horariosParaData("2026-12-16")).toEqual([
+      "00:00 as 06:00", "06:00 as 14:00", "14:00 as 22:00", "22:00 as 06:00",
+    ]);
+  });
+  it("a partir de 17/12 oferece somente os três turnos de 8 horas", () => {
+    expect(horariosParaData("2026-12-17")).toEqual([
+      "06:00 as 14:00", "14:00 as 22:00", "22:00 as 06:00",
+    ]);
+    expect(horariosDoPainel("2026-12-17")).toEqual(horariosParaData("2026-12-17"));
+  });
+  it("06h–14h debita o dia anterior; 14h–22h e 22h–06h debitam o próprio dia", () => {
+    expect(dataCiclo("2026-12-16", "06:00 as 14:00")).toBe("2026-12-15");
+    expect(dataCiclo("2026-12-16", "14:00 as 22:00")).toBe("2026-12-16");
+    expect(dataCiclo("2026-12-16", "22:00 as 06:00")).toBe("2026-12-16");
+    expect(dataCiclo("2026-12-17", "06:00 as 14:00")).toBe("2026-12-16");
+  });
+  it("sugere o turno correto inclusive na virada das 06h de 16/12", () => {
+    expect(horarioAtual("2026-12-16", new Date(2026, 11, 16, 5, 59))).toBe("00:00 as 06:00");
+    expect(horarioAtual("2026-12-16", new Date(2026, 11, 16, 6, 0))).toBe("06:00 as 14:00");
+    expect(horarioAtual("2026-12-16", new Date(2026, 11, 16, 14, 0))).toBe("14:00 as 22:00");
+    expect(horarioAtual("2026-12-16", new Date(2026, 11, 16, 22, 0))).toBe("22:00 as 06:00");
+    expect(horarioAtual("2026-12-17", new Date(2026, 11, 17, 2, 0))).toBe("22:00 as 06:00");
+  });
+  it("não esconde o horário original ao editar um boletim antigo", () => {
+    expect(horariosEdicao("2026-12-10", "18:00 as 24:00")).toContain("18:00 as 24:00");
   });
 });
 

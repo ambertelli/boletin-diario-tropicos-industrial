@@ -1,5 +1,40 @@
 export const TURMAS = ["A", "B", "C", "D"] as const;
 export const HORARIOS = ["00:00 as 06:00", "06:00 as 12:00", "12:00 as 18:00", "18:00 as 24:00"] as const;
+export const HORARIOS_8H = ["06:00 as 14:00", "14:00 as 22:00", "22:00 as 06:00"] as const;
+export const INICIO_ESCALA_8H = "2026-12-16";
+
+/** Horários que podem começar na data escolhida; 16/12 ainda tem o 00h–06h da escala antiga. */
+export function horariosParaData(data: string): string[] {
+  if (data < INICIO_ESCALA_8H) return [...HORARIOS];
+  if (data === INICIO_ESCALA_8H) return [HORARIOS[0], ...HORARIOS_8H];
+  return [...HORARIOS_8H];
+}
+
+/** Ordem dos cartões do painel, começando às 06h, sem folga fixa. */
+export function horariosDoPainel(data: string): string[] {
+  if (data < INICIO_ESCALA_8H) return [HORARIOS[1], HORARIOS[2], HORARIOS[3], HORARIOS[0]];
+  if (data === INICIO_ESCALA_8H) return [...HORARIOS_8H, HORARIOS[0]];
+  return [...HORARIOS_8H];
+}
+
+/** Mantém disponível o horário gravado ao abrir qualquer boletim antigo. */
+export function horariosEdicao(data: string, horario: string): string[] {
+  const lista = horariosParaData(data);
+  return lista.includes(horario) ? lista : [horario, ...lista];
+}
+
+/** Sugere o turno que está acontecendo, respeitando a escala da data escolhida. */
+export function horarioAtual(data: string, agora = new Date()): string {
+  const lista = horariosParaData(data);
+  const h = agora.getHours();
+  let preferido: string;
+  if (data < INICIO_ESCALA_8H || (data === INICIO_ESCALA_8H && h < 6)) {
+    preferido = HORARIOS[Math.floor(h / 6)] ?? HORARIOS[0];
+  } else if (h >= 6 && h < 14) preferido = HORARIOS_8H[0];
+  else if (h >= 14 && h < 22) preferido = HORARIOS_8H[1];
+  else preferido = HORARIOS_8H[2];
+  return lista.includes(preferido) ? preferido : (lista[0] ?? HORARIOS[0]);
+}
 
 export type Secao =
   | "emb1" | "emb2" | "emb3" | "emb4" | "emb5"
@@ -78,7 +113,7 @@ export function calcularSaldos(programacao: ItemProgramacao[], linhas: LinhaProd
 }
 
 /** Turnos que ainda pertencem à programação do dia anterior (ciclo 12h às 12h). */
-export const HORARIOS_DIA_SEGUINTE = new Set<string>(["00:00 as 06:00", "06:00 as 12:00"]);
+export const HORARIOS_DIA_SEGUINTE = new Set<string>(["00:00 as 06:00", "06:00 as 12:00", "06:00 as 14:00"]);
 
 export function somarDias(iso: string, n: number) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -86,7 +121,7 @@ export function somarDias(iso: string, n: number) {
   return dt.toISOString().slice(0, 10);
 }
 
-/** Data da programação que um turno debita: 00h–12h pertencem ao ciclo do dia anterior. */
+/** Data da programação que um turno debita: madrugada/manhã pertencem ao ciclo do dia anterior. */
 export function dataCiclo(data: string, horario: string) {
   return HORARIOS_DIA_SEGUINTE.has(horario) ? somarDias(data, -1) : data;
 }
