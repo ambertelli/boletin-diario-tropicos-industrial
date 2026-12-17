@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { boletinsCicloQuery, boletinsDiaQuery, boletinsMesQuery, cadastrosQuery, espelhoQuery, programacaoQuery, type Boletim } from "@/lib/dados";
 import { enfileirar, erroDeRede } from "@/lib/fila";
 import {
-  horariosEdicao, SECOES, dataBR, dataCiclo, SEGUNDA_METRAGENS, SEGUNDA_PRODUTOS, TURMAS, calcularSaldos, chave, fmt, fmtSaldo, totalBoletim,
+  horariosEdicao, horaInicioCiclo, somarDias, SECOES, dataBR, dataCiclo, SEGUNDA_METRAGENS, SEGUNDA_PRODUTOS, TURMAS, calcularSaldos, chave, fmt, fmtSaldo, totalBoletim,
   type Acidente, type LinhaProducao, type Ocorrencia, type Parada, type Secao,
 } from "@/lib/producao";
 import { corSaldo } from "@/components/ProgressoStatus";
@@ -312,7 +312,7 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-b text-center">
-          {[["TOTAL", total], ["Acumulado/dia", acumDia], ["Acumulado ciclo 12h–12h", acumCiclo], ["Acumulado mês", acumMes]].map(([l, v], i) => (
+          {[["TOTAL", total], ["Acumulado/dia", acumDia], [`Acumulado ciclo ${horaInicioCiclo(ciclo)}h–${horaInicioCiclo(somarDias(ciclo, 1))}h`, acumCiclo], ["Acumulado mês", acumMes]].map(([l, v], i) => (
             <div key={l as string} className="border-r last:border-r-0">
               <div className="bg-sheet-head py-1 text-sm font-bold">{l}</div>
               <div className={`py-1.5 text-lg font-bold ${i === 3 ? "text-destructive" : ""}`}>{fmt(v as number)}</div>

@@ -12,6 +12,6 @@
 - Programação de produção espelha o app Programação Diária via /api/public/programacao (segredo PLANNER_SYNC_SECRET) e cai na programação manual se vazia. Why: dois bancos separados.
 - Employee occurrences carry a selected employee UUID; legacy names resolve only when normalized matching is unique, and database triggers normalize dates and default absence days. Why: online and queued writes must produce the same employee history without ambiguous attribution.
 - Initialize new occurrence rows through novaOcorrencia using the current Boletim date; preserve manually entered dates. Why: initial and added rows share the same editable date default.
-- Shift choices and cycle mapping are date-aware in src/lib/producao.ts; legacy 6h values remain readable after the 8h schedule starts. Why: historical boletins and the 12h–12h programming cycle must survive the schedule change.
+- Shift choices, active cycle selection and cycle boundaries are centralized and date-aware in src/lib/producao.ts; the 8h schedule uses 14h–14h and legacy 6h data retains 12h–12h. Why: all production views must agree without reclassifying historical boletins.
 - The production integration returns totals under horarios for both legacy and current time windows, not crew letters; why: the planner tracks production by time windows across the schedule transition.
 - Boletim occurrence options come from cadastros tipo 'ocorrencia'; the ficha trigger maps Falta/Atestado to F and Férias/Dispensa to S (1 day default). Why: user-defined debit rules.

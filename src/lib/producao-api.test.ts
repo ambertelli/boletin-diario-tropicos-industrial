@@ -81,6 +81,18 @@ describe('produção agrupada pelos quatro horários', () => {
     expect(resultado.itens[0].horarios['06hs']).toBe(40)
   })
 
+  it('o ciclo 14h–14h exclui a manhã inicial e a tarde do dia seguinte', async () => {
+    state.read.mockResolvedValue({ error: null, data: [
+      { data: '2026-12-17', horario: '06:00 as 14:00', producao: [{ marca: 'Produto', quantidade: 100 }] },
+      { data: '2026-12-17', horario: '14:00 as 22:00', producao: [{ marca: 'Produto', quantidade: 20 }] },
+      { data: '2026-12-18', horario: '06:00 as 14:00', producao: [{ marca: 'Produto', quantidade: 30 }] },
+      { data: '2026-12-18', horario: '14:00 as 22:00', producao: [{ marca: 'Produto', quantidade: 200 }] },
+    ] })
+    const resultado = await (await consultar(true, '2026-12-17')).json()
+    expect(resultado.boletins).toBe(2)
+    expect(resultado.itens[0].quantidade).toBe(50)
+  })
+
   it('não retorna produção sem a senha da integração', async () => {
     expect((await consultar(false)).status).toBe(401)
     expect(state.read).not.toHaveBeenCalled()

@@ -63,7 +63,21 @@ describe("prioridade de fabricação", () => {
   });
 });
 
-import { dataCiclo, horarioAtual, horariosDoPainel, horariosEdicao, horariosParaData, pertenceAoCiclo } from "./producao";
+import { cicloAtual, horaInicioCiclo, dataCiclo, horarioAtual, horariosDoPainel, horariosEdicao, horariosParaData, pertenceAoCiclo } from "./producao";
+describe("ciclo atual 14h às 14h", () => {
+  it("antes das 14h mostra a programação anterior, inclusive depois do meio-dia", () => {
+    expect(cicloAtual("2026-12-17", new Date(2026, 11, 17, 13, 59))).toBe("2026-12-16");
+  });
+  it("às 14h abre a programação do próprio dia", () => {
+    expect(cicloAtual("2026-12-17", new Date(2026, 11, 17, 14, 0))).toBe("2026-12-17");
+  });
+  it("preserva o fechamento antigo às 12h e consultas a outras datas", () => {
+    expect(horaInicioCiclo("2026-12-15")).toBe(12);
+    expect(horaInicioCiclo("2026-12-16")).toBe(14);
+    expect(cicloAtual("2026-12-15", new Date(2026, 11, 15, 12, 0))).toBe("2026-12-15");
+    expect(cicloAtual("2026-12-10", new Date(2026, 11, 17, 8, 0))).toBe("2026-12-10");
+  });
+});
 describe("ciclo de produção 12h às 12h", () => {
   it("turnos 00h e 06h do dia 10/11 debitam a programação de 09/11", () => {
     expect(dataCiclo("2026-11-10", "00:00 as 06:00")).toBe("2026-11-09");

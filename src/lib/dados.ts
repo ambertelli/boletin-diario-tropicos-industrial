@@ -48,7 +48,7 @@ export const boletinsDiaQuery = (data: string) =>
     },
   });
 
-/** Vigência (12h do início até 12h do fim) da programação que contém o dia `ciclo`. */
+/** Vigência da programação: 14h–14h na escala atual, mantendo o histórico e a transição. */
 export const vigenciaQuery = (ciclo: string) =>
   queryOptions({
     queryKey: ["vigencia", ciclo],
@@ -59,7 +59,7 @@ export const vigenciaQuery = (ciclo: string) =>
     staleTime: 5 * 60_000,
   });
 
-/** Boletins de toda a vigência da programação (24h, 48h, 96h...), sempre de 12h a 12h. */
+/** Boletins de toda a vigência (24h, 48h, 96h...), classificados pela escala de cada turno. */
 export const boletinsCicloQuery = (ciclo: string) =>
   queryOptions({
     queryKey: ["boletins", "ciclo", ciclo],

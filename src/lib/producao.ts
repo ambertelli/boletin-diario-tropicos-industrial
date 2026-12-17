@@ -112,7 +112,18 @@ export function calcularSaldos(programacao: ItemProgramacao[], linhas: LinhaProd
   return { itens, fora };
 }
 
-/** Turnos que ainda pertencem à programação do dia anterior (ciclo 12h às 12h). */
+/** Fechamento da programação: 14h na escala atual, 12h no histórico de 6 horas. */
+export function horaInicioCiclo(data: string) {
+  return data < INICIO_ESCALA_8H ? 12 : 14;
+}
+
+/** Ciclo ativo ao abrir as telas; datas consultadas no histórico mantêm a seleção do dia. */
+export function cicloAtual(data: string, agora = new Date()) {
+  const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+  return data === hoje && agora.getHours() < horaInicioCiclo(data) ? somarDias(data, -1) : data;
+}
+
+/** Turnos que fecham a programação do dia anterior, nas escalas antiga e atual. */
 export const HORARIOS_DIA_SEGUINTE = new Set<string>(["00:00 as 06:00", "06:00 as 12:00", "06:00 as 14:00"]);
 
 export function somarDias(iso: string, n: number) {

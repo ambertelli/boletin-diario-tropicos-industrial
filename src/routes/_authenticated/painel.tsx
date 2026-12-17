@@ -2,24 +2,27 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { boletinsCicloQuery, boletinsDiaQuery, boletinsMesQuery, espelhoQuery, vigenciaQuery, programacaoQuery } from "@/lib/dados";
-import { dataBR, dataCiclo, fmt, horariosDoPainel, hojeISO, somarDias, totalBoletim } from "@/lib/producao";
+import { cicloAtual, dataBR, dataCiclo, fmt, horaInicioCiclo, horariosDoPainel, hojeISO, somarDias, totalBoletim } from "@/lib/producao";
 import { SaldoTabela } from "@/components/SaldoTabela";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/painel")({
-  head: () => ({ meta: [{ title: "Painel do dia – Diário de Produção" }] }),
+  head: () => ({ meta: [
+    { title: "Painel do dia – Diário de Produção" },
+    { name: "description", content: "Produção por turno e saldo do ciclo da programação." },
+    { property: "og:title", content: "Painel do dia – Diário de Produção" },
+    { property: "og:description", content: "Produção por turno e saldo do ciclo da programação." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: Painel,
 });
 
-function cicloInicial(data: string) {
-  return data === hojeISO() && new Date().getHours() < 12 ? somarDias(data, -1) : data;
-}
-
 function Painel() {
   const [data, setDataState] = useState(hojeISO());
-  const [ciclo, setCiclo] = useState(() => cicloInicial(hojeISO()));
-  const setData = (d: string) => { setDataState(d); setCiclo(cicloInicial(d)); };
+  const [ciclo, setCiclo] = useState(() => cicloAtual(hojeISO()));
+  const setData = (d: string) => { setDataState(d); setCiclo(cicloAtual(d)); };
   const ontem = somarDias(data, -1);
   const prog = useQuery(programacaoQuery(ciclo));
   const esp = useQuery(espelhoQuery(ciclo));
@@ -47,7 +50,7 @@ function Painel() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Kpi label="Acumulado do dia" valor={fmt(totalDia)} />
-        <Kpi label={`Acumulado do ciclo ${dataBR(ciclo).slice(0, 5)} (12h às 12h)`} valor={fmt(totalCiclo)} />
+        <Kpi label={`Acumulado do ciclo ${dataBR(ciclo).slice(0, 5)} (${horaInicioCiclo(ciclo)}h às ${horaInicioCiclo(somarDias(ciclo, 1))}h)`} valor={fmt(totalCiclo)} />
         <Kpi label="Acumulado do mês" valor={fmt(totalMes)} destaque />
       </div>
 

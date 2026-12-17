@@ -7,3 +7,4 @@
 - [x] Criar três turnos de 8 horas a partir de 16/12/2026 às 06h, preservando os boletins antigos.
 - [x] Manter a programação 12h–12h e adaptar painel, boletim, integração e relatório do RH.
 - [x] Retirar a folga fixa e testar a virada da escala.
+- [x] Aplicar o ciclo 14h–14h na escala atual e conferir as telas e o histórico.

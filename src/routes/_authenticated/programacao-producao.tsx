@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { hojeISO, dataBR, calcularSaldos, fmt, fmtSaldo, somarDias, type Saldo } from "@/lib/producao";
+import { hojeISO, cicloAtual, horaInicioCiclo, dataBR, calcularSaldos, fmt, fmtSaldo, somarDias, type Saldo } from "@/lib/producao";
 import { boletinsCicloQuery, espelhoQuery } from "@/lib/dados";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,14 @@ export const Route = createFileRoute("/_authenticated/programacao-producao")({
     const d = search["data"];
     return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? { data: d } : {};
   },
-  head: () => ({ meta: [{ title: "Programação de produção – Diário de Produção" }] }),
+  head: () => ({ meta: [
+    { title: "Programação de produção – Diário de Produção" },
+    { name: "description", content: "Acompanhamento da programação e produção por ciclo." },
+    { property: "og:title", content: "Programação de produção – Diário de Produção" },
+    { property: "og:description", content: "Acompanhamento da programação e produção por ciclo." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ProgramacaoProducao,
 });
 
@@ -20,7 +27,7 @@ const nomeLinha = (n: number) => `Embaladeira ${n}`;
 function ProgramacaoProducao() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const date = search.data ?? (new Date().getHours() < 12 ? somarDias(hojeISO(), -1) : hojeISO());
+  const date = search.data ?? cicloAtual(hojeISO());
   const esp = useQuery(espelhoQuery(date));
   const bol = useQuery(boletinsCicloQuery(date));
 
@@ -40,7 +47,7 @@ function ProgramacaoProducao() {
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="font-display text-3xl font-bold">Programação de produção</h1>
-        <p className="text-muted-foreground">{dataBR(date)} · ciclo das 12h de {dataBR(date)} às 12h do dia seguinte, debitado pelos boletins</p>
+        <p className="text-muted-foreground">{dataBR(date)} · ciclo das {horaInicioCiclo(date)}h de {dataBR(date)} às {horaInicioCiclo(somarDias(date, 1))}h do dia seguinte, debitado pelos boletins</p>
       </div>
       <div className="flex gap-2">
         <Input aria-label="Data da programação" type="date" className="w-44" value={date} onChange={(e) => navigate({ search: { data: e.target.value } })} />
