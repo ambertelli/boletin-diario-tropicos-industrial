@@ -8,11 +8,18 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/cadastros")({
-  head: () => ({ meta: [{ title: "Cadastros – Diário de Produção" }] }),
+  head: () => ({ meta: [
+    { title: "Cadastros – Diário de Produção" },
+    { name: "description", content: "Cadastre máquinas, marcas, líderes e ocorrências para preencher os boletins de produção." },
+    { property: "og:title", content: "Cadastros – Diário de Produção" },
+    { property: "og:description", content: "Gerencie as listas utilizadas nos boletins de produção da Trópico's." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: Cadastros,
 });
 
-const TIPOS = [["marca", "Marcas"], ["formato", "Formatos"], ["metros", "Metros / Folhas"], ["lider", "Líderes"], ["segunda", "Produtos Segunda Escolha"], ["ocorrencia", "Ocorrências"]] as const;
+const TIPOS = [["marca", "Marcas"], ["formato", "Formatos"], ["metros", "Metros / Folhas"], ["lider", "Líderes"], ["segunda", "Produtos Segunda Escolha"], ["ocorrencia", "Ocorrências"], ["maquina", "Máquinas"]] as const;
 
 function Cadastros() {
   const q = useQuery(cadastrosQuery);
@@ -39,17 +46,21 @@ function Lista({ tipo, titulo, itens }: { tipo: string; titulo: string; itens: {
     setNome(""); refresh();
   }
   return (
-    <div className="overflow-hidden rounded-md border bg-card">
+    <div className="overflow-hidden rounded-md border bg-card" role="region" aria-label={titulo}>
       <div className="sheet-title">{titulo}</div>
       <ul>
         {itens.map((i) => (
           <li key={i.id} className="flex items-center justify-between border-b px-3 py-1.5 text-sm">
             {i.nome}
-            <button className="text-xs text-muted-foreground hover:text-destructive" onClick={async () => { await supabase.from("cadastros").delete().eq("id", i.id); refresh(); }}>remover</button>
+            <button aria-label={`Remover ${i.nome}`} className="text-xs text-muted-foreground hover:text-destructive" onClick={async () => {
+              const { error } = await supabase.from("cadastros").delete().eq("id", i.id);
+              if (error) { toast.error("Não foi possível remover: " + error.message); return; }
+              refresh();
+            }}>remover</button>
           </li>
         ))}
       </ul>
-      <form onSubmit={add} className="flex gap-2 p-2"><Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Novo" /><Button size="sm">+</Button></form>
+      <form onSubmit={add} className="flex gap-2 p-2"><Input aria-label={`Novo item em ${titulo}`} value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Novo" /><Button aria-label={`Adicionar em ${titulo}`} size="sm">+</Button></form>
     </div>
   );
 }

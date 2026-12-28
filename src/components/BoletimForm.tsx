@@ -86,6 +86,7 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
   const cic = useQuery(boletinsCicloQuery(ciclo));
   const mes = useQuery(boletinsMesQuery(f.data));
   const cad = useQuery(cadastrosQuery);
+  const maquinas = (cad.data ?? []).filter((c) => c.tipo === "maquina");
   const esp = useQuery(espelhoQuery(ciclo));
 
   const outrosDia = (dia.data ?? []).filter((b) => b.id !== id);
@@ -349,7 +350,13 @@ export function BoletimForm({ inicial, id }: { inicial: Form; id?: string }) {
             {f.paradas.map((p, i) => (
               <tr key={i} className="border-t">
                 {(["maquina", "numero", "inicio", "fim", "descricao"] as (keyof Parada)[]).map((k) => (
-                  <td key={k} className="border-r last:border-r-0"><input className="sheet-cell" value={p[k]} onChange={(e) => setArr("paradas", i, k, e.target.value)} /></td>
+                  <td key={k} className="border-r last:border-r-0">{k === "maquina" ? (
+                    <select aria-label={`Máquina da parada ${i + 1}`} className="sheet-cell" value={p.maquina} onChange={(e) => setArr("paradas", i, "maquina", e.target.value)}>
+                      <option value="">Selecione</option>
+                      {p.maquina && !maquinas.some((m) => m.nome === p.maquina) && <option value={p.maquina}>{p.maquina}</option>}
+                      {maquinas.map((m) => <option key={m.id} value={m.nome}>{m.nome}</option>)}
+                    </select>
+                  ) : <input className="sheet-cell" value={p[k]} onChange={(e) => setArr("paradas", i, k, e.target.value)} />}</td>
                 ))}
               </tr>
             ))}
