@@ -137,8 +137,40 @@ describe("observações da programação anterior", () => {
   });
 });
 
-import { novoBoletimInicial } from "./producao";
+import { novoBoletimInicial, sugerirNovoBoletim } from "./producao";
 describe("abertura de um boletim novo", () => {
+  it("entre 00h e 06h sugere ontem para o turno 22h–06h e debita o ciclo correto", () => {
+    for (const [h, m] of [[0, 0], [1, 33], [5, 59]] as const) {
+      const inicial = sugerirNovoBoletim({}, new Date(2026, 11, 28, h, m));
+      expect(inicial.data).toBe("2026-12-27");
+      expect(inicial.horario).toBe("22:00 as 06:00");
+      expect(dataCiclo(inicial.data, inicial.horario)).toBe("2026-12-27");
+    }
+  });
+  it("às 06h e nos demais horários mantém hoje", () => {
+    for (const h of [6, 14, 22, 23]) {
+      const inicial = sugerirNovoBoletim({}, new Date(2026, 11, 28, h));
+      expect(inicial.data).toBe("2026-12-28");
+      expect(inicial.horario).toBe(horarioAtual("2026-12-28", new Date(2026, 11, 28, h)));
+    }
+  });
+  it("preserva datas e horários escolhidos no painel, sem recuar duas vezes", () => {
+    const agora = new Date(2026, 11, 28, 2);
+    expect(sugerirNovoBoletim({ data: "2026-12-27", horario: "22:00 as 06:00" }, agora).data).toBe("2026-12-27");
+    expect(sugerirNovoBoletim({ data: "2026-12-28", horario: "22:00 as 06:00" }, agora).data).toBe("2026-12-28");
+    expect(sugerirNovoBoletim({ horario: "06:00 as 14:00" }, agora).data).toBe("2026-12-28");
+  });
+  it("preserva a madrugada da escala antiga e sua transição", () => {
+    for (const dia of [15, 16]) {
+      const inicial = sugerirNovoBoletim({}, new Date(2026, 11, dia, 2));
+      expect(inicial.data).toBe(`2026-12-${dia}`);
+      expect(inicial.horario).toBe("00:00 as 06:00");
+    }
+  });
+  it("recua corretamente na virada do mês e do ano", () => {
+    expect(sugerirNovoBoletim({}, new Date(2027, 0, 1, 2)).data).toBe("2026-12-31");
+    expect(sugerirNovoBoletim({}, new Date(2027, 1, 1, 2)).data).toBe("2027-01-31");
+  });
   it("abre com a turma em branco, sem escolher A", () => {
     const inicial = novoBoletimInicial("2026-11-27", "06:00 as 12:00");
     expect(inicial.turma).toBe("");

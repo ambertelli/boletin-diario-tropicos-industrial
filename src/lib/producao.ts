@@ -74,6 +74,15 @@ export function novoBoletimInicial(data: string, horario: string) {
   };
 }
 
+/** Na madrugada, o turno de 8h começou ontem; escolhas explícitas mantêm a data informada. */
+export function sugerirNovoBoletim(escolha: { data?: string | undefined; horario?: string | undefined } = {}, agora = new Date()) {
+  const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+  const data = escolha.data ?? hoje;
+  const horario = escolha.horario ?? horarioAtual(data, agora);
+  const madrugada = !escolha.data && agora.getHours() < 6 && horario === HORARIOS_8H[2] && hoje > INICIO_ESCALA_8H;
+  return novoBoletimInicial(madrugada ? somarDias(data, -1) : data, horario);
+}
+
 const norm = (s: string) => (s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 export const chave = (marca: string, formato: string, metros: string) =>
   `${norm(marca)}|${norm(formato)}|${norm(metros)}`;
