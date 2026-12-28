@@ -8,3 +8,4 @@
 - [x] Manter a programação 12h–12h e adaptar painel, boletim, integração e relatório do RH.
 - [x] Retirar a folga fixa e testar a virada da escala.
 - [x] Aplicar o ciclo 14h–14h na escala atual e conferir as telas e o histórico.
+- [x] Adicionar e conferir lançamento coletivo de férias e faltas para todos ou por turma.

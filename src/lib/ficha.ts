@@ -9,6 +9,19 @@ export function diasLancamento(tipo: string, valor: string | number) {
   return tipo === "F" && dias <= 0 ? 1 : dias;
 }
 
+export function montarLancamentosColetivos(
+  funcionarios: { id: string; turma: string }[],
+  turma: string,
+  lancamento: { data: string; tipo: string; periodo: string; dias: string; descricao: string },
+) {
+  if (!lancamento.data) throw new Error("Informe a data");
+  if (!TIPOS_LANC.some(([tipo]) => tipo === lancamento.tipo)) throw new Error("Selecione o tipo");
+  if (lancamento.dias && !Number.isFinite(Number(lancamento.dias))) throw new Error("Informe uma quantidade de dias válida");
+  const ids = [...new Set(funcionarios.filter((f) => turma === "Todas" || f.turma === turma).map((f) => f.id))];
+  if (!ids.length) throw new Error("Nenhum funcionário selecionado");
+  return ids.map((funcionario_id) => ({ funcionario_id, ...lancamento, dias: diasLancamento(lancamento.tipo, lancamento.dias) }));
+}
+
 export function calcularFicha(lancs: Lancamento[]): LinhaFicha[] {
   const ord = [...lancs].sort((a, b) => a.data.localeCompare(b.data));
   let saldo = 0, acum = 0;
